@@ -1,4 +1,3 @@
-using SlotSim.Core.Configuration;
 using SlotSim.Core.Model;
 
 namespace SlotSim.Tests.Configuration;
@@ -6,10 +5,9 @@ namespace SlotSim.Tests.Configuration;
 /// <summary>Checks that config/machine.json matches the machine described in the task.</summary>
 public sealed class TaskMachineDefinitionTests
 {
-    private static readonly MachineDefinition Machine =
-        MachineDefinitionLoader.FromFile(Path.Combine(AppContext.BaseDirectory, "config", "machine.json"));
+    private static readonly MachineDefinition Machine = TaskMachine.Definition;
 
-    private static Symbol S(string name) => Machine.Symbols.Single(s => s.Name == name);
+    private static Symbol S(string name) => TaskMachine.Symbol(name);
 
     [Fact]
     public void Has_three_reels_of_twenty_stops()
