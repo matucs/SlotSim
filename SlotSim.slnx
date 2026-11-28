@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SlotSim.Cli/SlotSim.Cli.csproj" />
+    <Project Path="src/SlotSim.Core/SlotSim.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SlotSim.Tests/SlotSim.Tests.csproj" />
+  </Folder>
+</Solution>

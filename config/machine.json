@@ -1,0 +1,38 @@
+{
+  "name": "3-reel machine from the task definition",
+  "bet": 1,
+  "symbols": [
+    { "name": "Ace", "kind": "Regular" },
+    { "name": "King", "kind": "Regular" },
+    { "name": "Queen", "kind": "Regular" },
+    { "name": "Jack", "kind": "Regular" },
+    { "name": "10", "kind": "Regular" },
+    { "name": "Joker", "kind": "Wild" },
+    { "name": "Star", "kind": "Scatter" }
+  ],
+  "reels": [
+    [
+      "King", "Queen", "Jack", "10", "Joker", "Ace", "King", "Queen", "Jack", "10",
+      "Jack", "10", "Star", "Ace", "King", "Queen", "Jack", "10", "Jack", "Queen"
+    ],
+    [
+      "10", "Jack", "Queen", "Ace", "King", "Jack", "10", "Queen", "Joker", "10",
+      "Star", "Queen", "Jack", "Ace", "King", "Star", "10", "Queen", "King", "Jack"
+    ],
+    [
+      "Star", "Ace", "Queen", "Jack", "10", "Jack", "Queen", "King", "Star", "10",
+      "King", "Joker", "10", "Queen", "King", "Ace", "Jack", "10", "Jack", "10"
+    ]
+  ],
+  "linePays": {
+    "Ace": 50,
+    "King": 25,
+    "Queen": 15,
+    "Jack": 8,
+    "10": 8
+  },
+  "scatterPays": [
+    { "count": 3, "freeGames": 20 },
+    { "count": 2, "freeGames": 5 }
+  ]
+}
