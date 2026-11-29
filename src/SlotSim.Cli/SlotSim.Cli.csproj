@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="SlotSim.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="..\..\config\machine.json" Link="config\machine.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SlotSim.Core\SlotSim.Core.csproj" />
+    <ProjectReference Include="..\..\src\SlotSim.Cli\SlotSim.Cli.csproj" />
   </ItemGroup>
 
   <ItemGroup>
