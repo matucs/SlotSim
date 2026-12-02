@@ -157,3 +157,57 @@ The variance tells us how many simulated games a given precision needs. The 95% 
 | ± 0.0001 | ~7.8 billion |
 
 The `--precision` option uses exactly this formula.
+
+## How the code is organised
+
+```
+config/machine.json             reels, symbols and pay table: data, not code
+src/SlotSim.Core/
+  Model/                        Symbol (Regular | Wild | Scatter), Reel, PayTable, MachineDefinition
+  Configuration/                JSON loader that reports every problem in a definition at once
+  Evaluation/SpinEvaluator      applies the pay table to one line; no allocations per spin
+  Mathematics/Rational          exact fractions on BigInteger
+  Analysis/ExactCalculator      weighted enumeration + the formulas above
+  Randomness/Xoshiro256StarStar seedable PRNG with jump-ahead
+  Simulation/MonteCarloSimulator  games, free-game sequences, parallel batches, statistics
+src/SlotSim.Cli/                option parsing and the report
+tests/SlotSim.Tests/            xUnit tests
+```
+
+Design decisions:
+
+- **The machine is data.** The symbol kinds, reels and pay table come from JSON, so no symbol name is hard-coded. A different machine needs only a different file.
+- **Exact values use integers and fractions.** All prizes are whole euros. The exact analysis uses `BigInteger` fractions, so 3397/3590 comes out exactly, without rounding. The simulation accumulates its totals as integers, so merging batches is exact.
+- **The exact analysis enumerates symbols, not positions.** The outcome of a spin depends only on the symbols, so the calculator evaluates each combination of distinct symbols once and weights it by how often those symbols occur on each reel. That is 343 evaluations instead of 8 000 here. See [Scaling](#scaling-to-larger-machines).
+- **The random numbers are reproducible and independent:**
+  - xoshiro256** is a published, fixed algorithm. Unlike `System.Random`, its output for a given seed is the same on every .NET version.
+  - Stops are drawn without modulo bias (Lemire's method).
+  - The games are split into a fixed number of batches (256 by default). Batch *b* uses the seed's stream after *b* jumps of 2¹²⁸ steps, so batches never share numbers.
+  - The thread count only decides how fast the batches run, never what they produce.
+- **The simulation follows the rules literally.** A paid spin, then its free games one by one, each able to extend the sequence. There is no cap, because the task sets none. A safety limit (10 million free games in one sequence) stops the run with an error instead of hanging, for machines with m ≥ 1. It never truncates a sequence.
+- **Performance:** about 40 M spins/s on one core and 180–370 M spins/s on 24 threads. 100 M games take well under a second. A precomputed outcome table would be faster still, but it was not needed and it would not scale to larger machines.
+
+## Scaling to larger machines
+
+Exact enumeration is not limited to toy machines, and simulation covers what enumeration cannot.
+
+- **Exact analysis grows with the number of distinct symbols, not with reel length.** A 5-reel machine with 100 stops per reel has 10¹⁰ stop combinations. With about 10 distinct symbols it has only about 10⁵ symbol combinations, which takes milliseconds. Because reels are independent, the enumeration can also be done reel by reel (dynamic programming), which makes it close to linear.
+- **Different free-game rules** (other reels, multipliers, caps) become a small linear system or a finite Markov chain, solved via (I − Q)⁻¹. The recursion E[T] = c/(1−m) is the simplest case of that.
+- **When the state space really explodes** (cascades, sticky wilds, persistent features), simulation is the tool of choice. Its error is σ/√n, whatever the size of the state space. The simulator does not depend on the exact analysis, and `--skip-exact` runs it alone. Variance-reduction methods (control variates using exactly known parts, importance sampling for rare jackpots) would be the next step for very volatile games.
+
+## Testing
+
+`dotnet test` runs 169 tests in well under a second:
+
+- **Configuration:** `config/machine.json` matches the task, with spot-checked positions and symbol counts per reel. Every validation rule rejects bad input.
+- **Rules:** every Joker and Star case from the section above, including the edge cases (three Jokers, Star Star Joker, a single Star blocking a line).
+- **Exact analysis:**
+  - checked against a brute-force walk over all 8 000 stop positions;
+  - checked against a small machine computed by hand, including its variance;
+  - rejects machines whose free-game sequences never end on average.
+- **Random generator:** reference outputs from the published C implementation (with and without jump). A chi-square test checks that stops are uniform.
+- **Simulation:**
+  - The same seed gives the same result, and so do 1 and 8 threads.
+  - On the task machine and on a small machine with retriggers, results agree with the exact values within 4 standard errors. With a fixed seed this check is deterministic.
+  - Cancellation, the safety limit and option validation work.
+- **Command line:** option parsing and the report text.
