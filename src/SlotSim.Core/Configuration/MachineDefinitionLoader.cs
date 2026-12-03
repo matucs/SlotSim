@@ -84,7 +84,7 @@ public static class MachineDefinitionLoader
 
         foreach (var dto in dtos)
         {
-            if (string.IsNullOrWhiteSpace(dto.Name))
+            if (dto is null || string.IsNullOrWhiteSpace(dto.Name))
             {
                 errors.Add("Symbol names must not be empty.");
                 continue;
@@ -131,7 +131,7 @@ public static class MachineDefinitionLoader
                 continue;
             }
 
-            var unknown = names.Where(n => !byName.ContainsKey(n)).Distinct().ToList();
+            var unknown = names.Where(n => n is null || !byName.ContainsKey(n)).Select(n => n ?? "null").Distinct().ToList();
             if (unknown.Count > 0)
             {
                 errors.Add($"Reel {i + 1} uses undefined symbol(s): {string.Join(", ", unknown)}.");
@@ -180,7 +180,11 @@ public static class MachineDefinitionLoader
         var scatterPays = new List<ScatterPay>();
         foreach (var pay in scatterDtos)
         {
-            if (pay.Count < 1 || pay.Count > reelCount)
+            if (pay is null)
+            {
+                errors.Add("Scatter pay entries must not be null.");
+            }
+            else if (pay.Count < 1 || pay.Count > reelCount)
             {
                 errors.Add($"Scatter pay count must be between 1 and {reelCount}, got {pay.Count}.");
             }

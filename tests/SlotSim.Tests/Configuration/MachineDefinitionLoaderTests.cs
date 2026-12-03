@@ -72,6 +72,9 @@ public sealed class MachineDefinitionLoaderTests
         { Json(scatterPays: """[ { "count": 2, "freeGames": 0 } ]"""), "at least one free game" },
         { Json(scatterPays: """[ { "count": 2, "freeGames": 1 }, { "count": 2, "freeGames": 4 } ]"""), "defined more than once" },
         { Json(symbols: """[ { "name": "A", "kind": "Regular" } ]""", reels: """[["A"]]"""), "no Scatter symbol" },
+        { Json(symbols: ValidSymbols.Replace(" ]", ", null ]", StringComparison.Ordinal)), "Symbol names must not be empty" },
+        { Json(reels: """[ ["A", null], ["A", "S"] ]"""), "undefined symbol(s): null" },
+        { Json(scatterPays: "[ null ]"), "Scatter pay entries must not be null" },
     };
 
     [Fact]
