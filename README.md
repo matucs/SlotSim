@@ -1,5 +1,7 @@
 # SlotSim
 
+[![CI](https://github.com/matucs/SlotSim/actions/workflows/ci.yml/badge.svg)](https://github.com/matucs/SlotSim/actions/workflows/ci.yml)
+
 A C# tool that analyses the 3-reel slot machine from the task. It does this in two independent ways:
 
 - an **exact analysis**, which enumerates every reel outcome and uses exact fractions;
