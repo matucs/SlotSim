@@ -197,7 +197,7 @@ Exact enumeration is not limited to toy machines, and simulation covers what enu
 
 ## Testing
 
-`dotnet test` runs 169 tests in well under a second:
+`dotnet test` runs 174 tests in well under a second:
 
 - **Configuration:** `config/machine.json` matches the task, with spot-checked positions and symbol counts per reel. Every validation rule rejects bad input.
 - **Rules:** every Joker and Star case from the section above, including the edge cases (three Jokers, Star Star Joker, a single Star blocking a line).

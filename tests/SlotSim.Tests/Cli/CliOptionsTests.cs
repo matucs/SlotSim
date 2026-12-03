@@ -87,6 +87,8 @@ public sealed class CliOptionsTests
     [InlineData("--skip-exact", "--exact-only")]
     [InlineData("--skip-exact", "--precision", "0.01")]
     [InlineData("--games", "10", "--precision", "0.01")]
+    [InlineData("--exact-only", "--games", "10")]
+    [InlineData("--exact-only", "--precision", "0.01")]
     public void Rejects_invalid_usage(params string[] args)
     {
         Assert.Throws<CliUsageException>(() => CliOptions.Parse(args));

@@ -85,6 +85,11 @@ internal sealed record CliOptions
             throw new CliUsageException("--precision needs the exact standard deviation, so it cannot be combined with --skip-exact.");
         }
 
+        if (options.ExactOnly && (gamesGiven || options.Precision is not null))
+        {
+            throw new CliUsageException("--games and --precision set the size of the simulation, so they cannot be combined with --exact-only.");
+        }
+
         if (options.Precision is not null && gamesGiven)
         {
             throw new CliUsageException("Use either --games or --precision, not both.");

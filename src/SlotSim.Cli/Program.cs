@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using SlotSim.Cli;
 using SlotSim.Core.Analysis;
 using SlotSim.Core.Configuration;
